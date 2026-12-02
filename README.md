@@ -17,9 +17,9 @@ A collection of CUDA C++ kernels, memory optimization experiments, and Graph Neu
 │       └── ReLU.cu
 └── Simple_Kernels/
     ├── Mul_and_Scale/
-    │   ├── coaelesced.cu
+    │   ├── coalesced.cu
     │   ├── multiply_scale.cu
-    │   ├── non_coaelesced.cu
+    │   ├── non_coalesced.cu
     │   └── shared_memory.cu
     └── vec_add/
         └── vec_add.cu
@@ -33,8 +33,8 @@ Foundational CUDA kernels demonstrating thread indexing, pinned host memory (`cu
 - **Vector Addition (`Simple_Kernels/vec_add/vec_add.cu`)**: Element-wise vector addition (`C[i] = A[i] + B[i]`) with bounds checking, pinned host memory, and kernel execution timing.
 - **Multiply and Scale (`Simple_Kernels/Mul_and_Scale/`)**: Element-wise multiplication and scaling (`C[i] = A[i] * B[i] * scale`) implemented across four variants:
   - `multiply_scale.cu`: Basic CUDA kernel implementation with host-side verification.
-  - `coaelesced.cu`: Coalesced global memory access with `cudaEvent_t` timing.
-  - `non_coaelesced.cu`: Grid-stride loop variant with `cudaEvent_t` timing.
+  - `coalesced.cu`: Coalesced global memory access with `cudaEvent_t` timing.
+  - `non_coalesced.cu`: Grid-stride loop variant with `cudaEvent_t` timing.
   - `shared_memory.cu`: Dynamic shared memory (`extern __shared__`) implementation with `__syncthreads()` synchronization and `cudaEvent_t` timing.
 
 ### 2. Mathematical Functions (`Mathematical_Functions/`)

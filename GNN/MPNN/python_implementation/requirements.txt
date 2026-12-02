@@ -1,0 +1,4 @@
+numpy
+networkx
+torch
+torch_geometric

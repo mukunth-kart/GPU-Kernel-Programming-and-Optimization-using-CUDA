@@ -1,0 +1,14 @@
+# Temporary / tracking docs
+FIXES.md
+
+# Compiled binaries and objects
+*.out
+*.o
+*.so
+*.exe
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/

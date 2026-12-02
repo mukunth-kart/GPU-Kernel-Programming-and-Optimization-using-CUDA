@@ -1,3 +1,4 @@
+import time
 import numpy as np
 import networkx as nx
 from torch_geometric.datasets import Planetoid
@@ -5,7 +6,8 @@ from torch_geometric.utils import to_networkx
 
 
 def sigmoid(x):
-    return 1 / (1 + np.exp(-x))
+    x_clipped = np.clip(x, -500.0, 500.0)
+    return 1.0 / (1.0 + np.exp(-x_clipped))
 
 def GMPN(graph, hidden_dim, W_self, W_neigh, attr_name = 'h'):
     #graph is taken to be a nx graph object
@@ -62,11 +64,19 @@ if __name__ == '__main__':
     # print(f"Edges: {G.number_of_edges()}")
     # #print(G.nodes)
     
+    rng = np.random.default_rng(seed=42)
     hidden_dim = len(list(G.nodes[0]['x']))
-    W_self = np.random.randn(hidden_dim, hidden_dim)
-    W_neigh = np.random.randn(hidden_dim, hidden_dim)
+    W_self = rng.standard_normal((hidden_dim, hidden_dim))
+    W_neigh = rng.standard_normal((hidden_dim, hidden_dim))
 
     num_layers = 5
-    
+
+    start_time = time.perf_counter()
     for _ in range(num_layers):
         GMPN(G, hidden_dim, W_self, W_neigh, 'x')
+    elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+
+    sample_emb = G.nodes[0]['x']
+    print(f"Nodes: {G.number_of_nodes()}, Edges: {G.number_of_edges()}, Layers: {num_layers}")
+    print(f"Total CPU MPNN time: {elapsed_ms:.3f} ms ({elapsed_ms / num_layers:.3f} ms/layer)")
+    print(f"Node 0 embedding shape: {sample_emb.shape}, mean: {sample_emb.mean():.6f}")

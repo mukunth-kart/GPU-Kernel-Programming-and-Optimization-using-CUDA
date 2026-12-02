@@ -1,6 +1,7 @@
 #include <iostream>
 #include <random>
 #include <cuda_runtime.h>
+#include "../../include/cuda_utils.cuh"
 
 using namespace std;
 
@@ -24,20 +25,20 @@ int main()
     cudaEvent_t start, stop;
     float time_elapsed;
 
-    cudaEventCreate(&start);
-    cudaEventCreate(&stop);
+    CUDA_CHECK(cudaEventCreate(&start));
+    CUDA_CHECK(cudaEventCreate(&stop));
     
     float *cuA, *cuB, *cuC; //Pointers for GPU
 
     //Allocate Memory to GPU floats
-    cudaMalloc(&cuA, size);
-    cudaMalloc(&cuB, size);
-    cudaMalloc(&cuC, size);
+    CUDA_CHECK(cudaMalloc(&cuA, size));
+    CUDA_CHECK(cudaMalloc(&cuB, size));
+    CUDA_CHECK(cudaMalloc(&cuC, size));
 
     //Allocate Memory to CPU floats
-    cudaMallocHost(&A, size);
-    cudaMallocHost(&B, size);
-    cudaMallocHost(&C, size);
+    CUDA_CHECK(cudaMallocHost(&A, size));
+    CUDA_CHECK(cudaMallocHost(&B, size));
+    CUDA_CHECK(cudaMallocHost(&C, size));
 
     //Random float generation
     random_device rd;
@@ -45,29 +46,30 @@ int main()
     uniform_real_distribution<float> dist(0.0f, 1.0f);
 
     //Initializing the arrays
-    for (int i=0; i<10; ++i){
+    for (int i=0; i<n; ++i){
         A[i] = dist(gen);
         B[i] = dist(gen);
     }
 
     //From CPU to GPU
-    cudaMemcpy(cuA, A, n*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemcpy(cuB, B, n*sizeof(float), cudaMemcpyHostToDevice);
-    cudaMemset(cuC, 0, n*sizeof(float));
+    CUDA_CHECK(cudaMemcpy(cuA, A, n*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(cuB, B, n*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(cuC, 0, n*sizeof(float)));
 
     int num_blocks = (n+num_threads-1)/num_threads;
     
-    cudaEventRecord(start, 0);
+    CUDA_CHECK(cudaEventRecord(start, 0));
     vecADD<<<num_blocks, num_threads>>>(cuA, cuB, cuC, n); //Kernel Launch
+    CUDA_CHECK_LAST_ERROR();
     
-    cudaEventRecord(stop, 0);
-    cudaEventSynchronize(stop);
+    CUDA_CHECK(cudaEventRecord(stop, 0));
+    CUDA_CHECK(cudaEventSynchronize(stop));
 
     //Calc elapsed time
-    cudaEventElapsedTime(&time_elapsed, start, stop);
+    CUDA_CHECK(cudaEventElapsedTime(&time_elapsed, start, stop));
     cout<<"Kernel execution time: "<<time_elapsed<<" ms"<<endl<<"Block Size: "<<num_threads<<endl;
     //cudaDeviceSynchronize(); //Wait for Kernel to complete
-    cudaMemcpy(C, cuC, n*sizeof(float), cudaMemcpyDeviceToHost);
+    CUDA_CHECK(cudaMemcpy(C, cuC, n*sizeof(float), cudaMemcpyDeviceToHost));
 
     //Verification
     int verify = 0;
@@ -77,14 +79,14 @@ int main()
     cout<<"No Of Correct = "<<verify<<endl;
 
     //Clean up
-    cudaFree(cuA);
-    cudaFree(cuB);
-    cudaFree(cuC);
-    cudaFreeHost(A);
-    cudaFreeHost(B);
-    cudaFreeHost(C);
-    cudaEventDestroy(start);
-    cudaEventDestroy(stop);
+    CUDA_CHECK(cudaFree(cuA));
+    CUDA_CHECK(cudaFree(cuB));
+    CUDA_CHECK(cudaFree(cuC));
+    CUDA_CHECK(cudaFreeHost(A));
+    CUDA_CHECK(cudaFreeHost(B));
+    CUDA_CHECK(cudaFreeHost(C));
+    CUDA_CHECK(cudaEventDestroy(start));
+    CUDA_CHECK(cudaEventDestroy(stop));
 
     return 0;
 }

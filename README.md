@@ -102,20 +102,20 @@ Measured on an NVIDIA GeForce RTX 3050 Laptop GPU (CC 8.6):
 ### Nsight Compute (`ncu`) Profile
 Command:
 ```bash
-ncu --metrics dram__thoroughput.avgpct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active ./GNN/MPNN/mpnn.out
+ncu --metrics dram__throughput.avg.pct_of_peak_sustained_elapsed,sm__throughput.avg.pct_of_peak_sustained_elapsed,sm__warps_active.avg.pct_of_peak_sustained_active ./GNN/MPNN/mpnn.out
 ```
 
-*(Note: `dram__thoroughput.avgpct_of_peak_sustained_elapsed` reported `n/a` in the run due to the metric name spelling; the valid Nsight Compute metric is `dram__throughput.avg.pct_of_peak_sustained_elapsed`. Values below summarize the 6 launches per aggregation variant — 1 warmup + 5 layers — and 12 launches per update kernel.)*
+*(Values below summarize the 6 launches per aggregation variant — 1 warmup + 5 layers — and 12 launches per update kernel.)*
 
-| Precision | Kernel | Grid × Block | SM Throughput (% Peak) | Active Warps (% Peak) | DRAM Throughput |
+| Precision | Kernel | Grid × Block | SM Throughput (% Peak) | Active Warps (% Peak) | DRAM Throughput (% Peak) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `float64` | `aggregate_naive_kernel<double>` | `(11, 1, 1) × (256, 1, 1)` | `7.48%–7.49%` | `7.80%–7.82%` | `n/a` |
-| `float64` | `aggregate_warp_coalesced_kernel<double>` | `(339, 1, 1) × (256, 1, 1)` | `25.20%–25.50%` | `57.67%–59.04%` | `n/a` |
-| `float64` | `linear_sigmoid_update_kernel<double, 16>` | `(90, 170, 1) × (16, 16, 1)` | `88.41%` | `99.79%` | `n/a` |
-| `float32` | `aggregate_naive_kernel<float>` | `(11, 1, 1) × (256, 1, 1)` | `3.07%–3.10%` | `8.46%–8.49%` | `n/a` |
-| `float32` | `aggregate_warp_coalesced_kernel<float>` | `(339, 1, 1) × (256, 1, 1)` | `9.01%–9.09%` | `47.19%–47.87%` | `n/a` |
-| `float32` | `linear_sigmoid_update_kernel<float, 16>` | `(90, 170, 1) × (16, 16, 1)` | `98.06%–98.14%` | `99.70%–99.72%` | `n/a` |
+| `float64` | `aggregate_naive_kernel<double>` | `(11, 1, 1) × (256, 1, 1)` | `7.49%–7.51%` | `7.81%–7.82%` | `2.28%–2.33%` |
+| `float64` | `aggregate_warp_coalesced_kernel<double>` | `(339, 1, 1) × (256, 1, 1)` | `25.31%–25.68%` | `57.74%–59.46%` | `46.41%–46.89%` |
+| `float64` | `linear_sigmoid_update_kernel<double, 16>` | `(90, 170, 1) × (16, 16, 1)` | `88.41%` | `99.79%–99.80%` | `8.68%–8.69%` |
+| `float32` | `aggregate_naive_kernel<float>` | `(11, 1, 1) × (256, 1, 1)` | `3.07%–3.10%` | `8.47%–8.49%` | `1.82%–1.85%` |
+| `float32` | `aggregate_warp_coalesced_kernel<float>` | `(339, 1, 1) × (256, 1, 1)` | `8.98%–9.14%` | `46.10%–47.64%` | `34.58%–35.05%` |
+| `float32` | `linear_sigmoid_update_kernel<float, 16>` | `(90, 170, 1) × (16, 16, 1)` | `98.05%–98.16%` | `99.70%–99.72%` | `33.18%–35.93%` |
 
 Key takeaways from the `ncu` profile:
-- Moving from 1-thread-per-node (`11` blocks) to 1-warp-per-node (`339` blocks) raised active warp occupancy from `7.80%–7.82%` to `57.67%–59.04%` (`float64`) and `8.46%–8.49%` to `47.19%–47.87%` (`float32`), and increased SM throughput from `7.48%–7.49%` to `25.20%–25.50%` (`float64`) and `3.07%–3.10%` to `9.01%–9.09%` (`float32`).
-- `linear_sigmoid_update_kernel` saturates active warp occupancy (`99.70%–99.79%`) and SM throughput (`88.41%` FP64, `98.06%–98.14%` FP32).
+- Moving from 1-thread-per-node (`11` blocks) to 1-warp-per-node (`339` blocks) raised DRAM throughput from `2.28%–2.33%` to `46.41%–46.89%` (`float64`) and `1.82%–1.85%` to `34.58%–35.05%` (`float32`), active warp occupancy from `7.81%–7.82%` to `57.74%–59.46%` (`float64`) and `8.47%–8.49%` to `46.10%–47.64%` (`float32`), and SM throughput from `7.49%–7.51%` to `25.31%–25.68%` (`float64`) and `3.07%–3.10%` to `8.98%–9.14%` (`float32`).
+- `linear_sigmoid_update_kernel` saturates active warp occupancy (`99.70%–99.80%`) and SM throughput (`88.41%` FP64, `98.05%–98.16%` FP32), remaining compute-bound in FP64 (`8.68%–8.69%` DRAM) while utilizing `33.18%–35.93%` DRAM bandwidth in FP32.

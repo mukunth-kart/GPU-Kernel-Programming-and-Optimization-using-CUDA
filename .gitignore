@@ -16,3 +16,6 @@ __pycache__/
 # Generated dataset exports
 GNN/MPNN/data/
 *.bin
+
+#Nsys traces
+SmolVLM/traces

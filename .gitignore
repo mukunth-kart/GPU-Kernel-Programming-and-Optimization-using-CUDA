@@ -12,3 +12,7 @@ build/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Generated dataset exports
+GNN/MPNN/data/
+*.bin

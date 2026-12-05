@@ -1,5 +1,14 @@
+# Core & GNN/MPNN
 numpy
 networkx
 torch
 torch_geometric
 scipy
+
+# SmolVLM Benchmarking & Plotting
+transformers
+torchao
+gemlite
+nvtx
+pandas
+matplotlib
